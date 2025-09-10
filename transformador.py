@@ -108,12 +108,15 @@ class TransformadorPlanilha:
         self.pasta_destino = pasta_destino
 
     def carregar_planilha(self):
-        self.df = pd.read_excel(self.arquivo_excel, header=0, dtype=str)
-        col_data = pd.to_datetime(self.df.iloc[:, COL_DATA], dayfirst=False, errors="coerce")
-        if col_data.isna().all():
-            raise ValueError("Não consegui interpretar a coluna de Data (coluna H).")
-        self.data_base = col_data.max().strftime("%Y%m%d")
-        self.competencia = col_data.max().strftime("%Y%m%d")
+        try:
+            self.df = pd.read_excel(self.arquivo_excel, header=0, dtype=str)
+            col_data = pd.to_datetime(self.df.iloc[:, COL_DATA], dayfirst=False, errors="coerce")
+            if col_data.isna().all():
+                raise ValueError("Não consegui interpretar a coluna de Data (coluna H).")
+            self.data_base = col_data.max().strftime("%Y%m%d")
+            self.competencia = col_data.max().strftime("%Y%m%d")
+        except Exception as e:
+            raise Exception(f"Erro ao carregar planilha {os.path.basename(self.arquivo_excel)}: {str(e)}")
 
     def _header_inicial(self) -> str:
         return (
